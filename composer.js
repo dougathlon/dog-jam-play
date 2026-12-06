@@ -128,10 +128,28 @@ const DogRack=(()=>{
   function sleeve(t){
     const labels=t.width===5?'drum I, bass I, drum II, bass II':'drum, bass';
     const featured=Boolean(lessonsByJob[t.job]);
-    const description=featured?'<p>We asked QDrive for a relationship between the two drum events. The triangle took part in the starting circuit. We left it out of that final instruction. After measurement, we looked for passages where changing one player moved the triangle’s usual entrance. These two pairs also appeared in a repeat run.</p>':'';
+    const description=featured ? `
+      <h3>Listen to the bassist’s first note</h3>
+      <p>The drummer gets two clicks to play one note. Then the bassist gets two clicks. They go round once more before you ring the triangle. Here are two passages from Pip’s tape.</p>
+      <table class="timing-score"><thead><tr><th>Whose turn?</th><th>First passage</th><th>Next passage</th></tr></thead><tbody>
+      <tr><td>Drum</td><td>Click 1</td><td>Click 1</td></tr>
+      <tr><td>Bass</td><td><strong>Click 1</strong></td><td><strong>Click 2</strong></td></tr>
+      <tr><td>Drum again</td><td>Click 1</td><td>Click 1</td></tr>
+      <tr><td>Bass again</td><td>Click 2</td><td>Click 2</td></tr>
+      <tr><th>Pip usually rings on</th><td><strong>Click 1</strong></td><td><strong>Click 2</strong></td></tr></tbody></table>
+      <p>If you walked in halfway through, you’d hear the same two notes both times. To find your entrance here, remember where the bassist played the first time round.</p>
+      <h3>Why does that entrance fit?</h3>
+      <p>Moth’s hosted Aer simulator ran the circuit 8,192 times. Each run gave us five results together. We play them in order as drum, bass, drum, bass and triangle. A zero puts that instrument on its first click. A one puts it on its second.</p>
+      <p>Look just at the runs where the band played the first passage. The triangle landed on click 1 <b>187 times</b> and click 2 <b>28 times</b>. When the bassist waited that extra click in the next passage, the counts were <b>127</b> and <b>402</b>. That’s why the game accepts an early ring for the first passage and a late one for the next.</p>
+      <details><summary>What did we ask QDrive to do?</summary>
+      <p>All five events, including the triangle, already had a place in the starting circuit. Our final target concerned just the two drum events. We asked for 70% agreement if those two qubits were measured along X (target ⟨XX⟩ = 0.4 on qubits 0 and 2). QDrive adjusted the circuit toward that target. To make the tape we measured all five qubits along Z, a different measurement setting.</p>
+      <p>We gave QDrive no instruction about when the triangle should ring in either passage. We found this contrast in the returned counts, checked that the usual entrances recurred in a repeat run, and chose it for the lesson. In another pair on Tape C, it’s a change in the drummer’s part that matters.</p></details>` : '';
+    const table='<p>The partner columns are '+labels+'. Each row collects all the runs with those partner entrances. The last two columns count where the triangle landed. 1 and 2 are clicks in each instrument’s turn.</p><table class="timing-score"><tr><th>Partners</th><th>Triangle 1</th><th>Triangle 2</th></tr>'+
+      groups(t).map(g=>'<tr><td>'+g.history.map(b=>b+1).join(' · ')+'</td><td>'+g.counts[0]+'</td><td>'+g.counts[1]+'</td></tr>').join('')+'</table>';
     const practice=featured?'Each take includes the four teaching passages and four other passages, all shuffled.':'Practice rotates through supported partner passages.';
-    return description+'<p>Moth hosted Aer · Z readout. The partner columns are '+labels+'. 1 and 2 are clicks in each instrument’s turn.</p><table class="timing-score"><tr><th>Partners</th><th>Triangle 1</th><th>Triangle 2</th></tr>'+
-      groups(t).map(g=>'<tr><td>'+g.history.map(b=>b+1).join(' · ')+'</td><td>'+g.counts[0]+'</td><td>'+g.counts[1]+'</td></tr>').join('')+'</table><p>Counts from 8,192 shots. '+practice+' Both entrances fit if each has at least 35% support, or there are fewer than 20 shots for that passage.</p><details><summary>Submitted target and receipt</summary><pre>'+esc(JSON.stringify({request:t.request,job:t.job,circuit:t.asset},null,2))+'</pre></details>';
+    const scoring='<p>'+practice+' The game accepts either click when both have at least 35% of the counts in that row, or the row contains fewer than 20 runs. Otherwise the more frequent entrance earns the nod.</p>';
+    return description+(featured?'<details><summary>All 16 passages and how the game scores them</summary>'+table+scoring+'</details>':'<p>Moth hosted Aer · Z readout · 8,192 shots.</p>'+table+scoring)+
+      '<details><summary>Submitted target and receipt</summary><pre>'+esc(JSON.stringify({request:t.request,job:t.job,circuit:t.asset},null,2))+'</pre></details>';
   }
   return {desk,close,rows,groups,name,sleeve};
 })();
