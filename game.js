@@ -107,7 +107,10 @@
     if(row.history?.length===4) return row.history.map((bit,i)=>(i%2?second:first)+' on '+(bit+1)).join(', ')+'.';
     return first+' on '+(row.drum+1)+', '+second.toLowerCase()+' on '+(row.bass+1)+'.';
   }
+  function sourceTapeName(){ return deskTape() ? 'this reel' : 'Tape '+(isFeatured() ? 'C' : tape.id); }
+  function sourceTitle(name){ return 'How QDrive sets '+name; }
   function render() {
+    get('source-tape-name').textContent=sourceTapeName();
     const instruments=partNames(), sounds=partSounds();
     band.setAttribute('aria-label','A long dog plays the '+instruments[0].toLowerCase()+' with its tail, a floppy-eared dog licks the bass strings, and the triangle player holds the beater in its teeth.');
     document.querySelectorAll('.labels span').forEach((el,i)=>{if(i<2) el.textContent=instruments[i].toLowerCase();});
@@ -495,6 +498,7 @@
   function renderProbe() {
     const selected=get('probe-tape').value;
     const config=Ensemble.tapes.find(t=>t.id===selected);
+    get('dialog-heading').textContent=sourceTitle('Tape '+selected);
     const bits=Number(get('probe-pair').value);
     const row={basis:config.basis,drum:bits&1,bass:bits>>1};
     const early=100*Ensemble.chance(row.basis,row.drum,row.bass);
@@ -545,7 +549,7 @@
     else if (!paused) clearTransport();
     const content=get('dialog-content');
     DogRack.close();
-    get('dialog-heading').textContent={composer:'Make a tape',tapes:'Tape box',sound:'Sound desk',source:'How QDrive sets the tape',help:'How to sit in'}[which];
+    get('dialog-heading').textContent={composer:'Make a tape',tapes:'Tape box',sound:'Sound desk',source:sourceTitle(sourceTapeName()),help:'How to sit in'}[which];
     if(which==='composer'){
       DogRack.desk(content,playRecording);
     } else if(which==='source' && tape.recording){
